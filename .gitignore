@@ -1,0 +1,5 @@
+venv/
+login.html
+result.html
+__pycache__/
+*.pyc

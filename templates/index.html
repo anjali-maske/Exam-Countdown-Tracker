@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam Countdown</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <h1 class="page-title">Exam Countdown Tracker</h1>
+    
+    <h3>Select the date range:</h3>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" class="form-box">
+        <label>Start Date:</label><br>
+        <input type="date" name="start_date" required value="{{ request.form.get('start_date', today) }}">
+        <br><br>
+        <label>Exam Date:</label><br>
+        <input type="date" name="exam_date" required value="{{ request.form.get('exam_date', '') }}">
+        <br><br>
+        <button type="submit">Calculate</button>
+    </form>
+
+    {% if results %}
+    <div class="results" id="capture-countdown">
+        <h2>Countdown to Exams</h2>
+        <p>{{ results.start_date.strftime("%d %b %Y") }} - {{ results.exam_date.strftime("%d %b %Y") }}</p>
+        <p  class="total-box"><b>Total:</b> {{ results.total_days }} days = {{ results.total_hours }} hrs</p>
+
+        <table>
+            <tr><th>Month</th><th>Days</th><th>Hours</th></tr>
+            {% for row in results.breakdown %}
+            <tr>
+                <td>{{ row.month }}</td>
+                <td>{{ row.days }}</td>
+                <td>{{ row.hours }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+
+    <!--for saving as image-->
+    {% if results %}
+        <button id="save-btn">Save as Image</button>
+    {% endif %}
+</div>
+</body>
+<script>
+document.getElementById("save-btn")?.addEventListener("click", function() {
+    const capture = document.getElementById("capture-countdown");
+    html2canvas(capture).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "exam_countdown.png";
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+});
+</script>
+</html>
